@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="MemFrontier: Unifying Memory and Exploration for Long-Term Robot Navigation.">
+  <meta name="keywords" content="MemFrontier, Navigation, Scene Memory, Frontier, Vision-Language">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MemFrontier: Unifying Memory and Exploration for Long-Term Robot Navigation</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/memstory.css">
+  <script type="importmap">{ "imports": { "three": "./static/js/vendor/three.module.min.js" } }</script>
+  <link rel="icon" type="image/png" href="static/images/favicon.png">
+  <link rel="apple-touch-icon" href="static/images/favicon.png">
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">
+            <img src="static/images/wordmark.png" alt="MemFrontier" class="wordmark">
+          </h1>
+          <h2 class="subtitle is-3 publication-subtitle">Unifying Memory and Exploration for Long-Term Robot Navigation</h2>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="https://xanderyap.com/">Xander Yap</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://boysun045.github.io/boysun-website/">Boyang Sun</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://esteb37.github.io/">Esteban Padilla Cerdio</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://sunghwanhong.github.io/">Sunghwan Hong</a><sup>1</sup>,</span>
+            <br class="author-break">
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=YYH0BjEAAAAJ">Marc Pollefeys</a><sup>1,2</sup>,</span>
+            <span class="author-block"><a href="https://hermannblum.net/">Hermann Blum</a><sup>3</sup>,</span>
+            <span class="author-block"><a href="https://zuriabauer.com/">Zuria Bauer</a><sup>1</sup></span>
+          </div>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>ETH Zürich,</span>
+            <span class="author-block"><sup>2</sup>Microsoft,</span>
+            <span class="author-block"><sup>3</sup>University of Bonn</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- TODO: replace # with real links -->
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#video" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-youtube"></i></span><span>Video</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a class="button is-normal is-rounded is-dark is-static-link" aria-disabled="true">
+                  <span class="icon"><i class="fab fa-github"></i></span><span>Code (soon)</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+
+    <!-- TL;DR. -->
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+          <div class="tldr">
+            <strong>TL;DR:</strong> One image-only memory of past views and unexplored frontiers lets a robot go
+            straight to what it has seen and keep exploring for what it has not.
+          </div>
+      </div>
+    </div>
+    <!--/ TL;DR. -->
+
+    <!-- Paper video. -->
+    <div class="columns is-centered has-text-centered" id="video">
+      <div class="column is-four-fifths">
+        <!-- TODO: swap for a YouTube embed once uploaded -->
+        <video controls preload="metadata" poster="static/images/video_cover_new.jpg" class="publication-video">
+          <source src="static/videos/memfrontier_video.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+    <!--/ Paper video. -->
+
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            To find an object, a robot must either search for it by exploring its environment or retrieve useful hints
+            from its past observations. While both cases are usually investigated in isolation, real-world deployments in
+            semi-static environments require robots to continuously switch between the two behaviors: objects can often be
+            found where last seen, yet can also be misplaced or moved without the robot's knowledge.
+            To enable such seamless switching between search and retrieval, we present <strong>MemFrontier</strong>, an image-only
+            framework for long-term object-goal navigation in semi-static environments. Unlike approaches that separately use
+            dense 3D maps for exploration and persistent scene graphs for recall, MemFrontier unifies both capabilities in a
+            single queryable visual memory. During exploration, the robot passively stores posed RGB-D keyframes of observed
+            places together with visual frontiers representing unexplored, information-rich directions in a shared embedding
+            space. For each new query, a unified retrieve-and-verify pipeline evaluates both entry types with a
+            vision-language model: matching keyframes are grounded into 3D targets for direct navigation, while unsuccessful
+            retrieval reactivates goal-consistent remembered frontiers to guide continued exploration. On arrival, the robot
+            verifies the target's presence and updates its memory when changes are detected, allowing robust operation in
+            semi-static scenes. MemFrontier requires neither dense reconstruction nor task-specific fine-tuning, and achieves
+            state-of-the-art zero-shot performance while jointly supporting efficient target discovery and reliable revisitation.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Abstract. -->
+
+    <!-- Method. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Method</h2>
+
+        <div class="content has-text-justified">
+          <p>
+            The core idea of MemFrontier is a <strong>single image-based memory</strong> that serves both <em>target finding</em>
+            and <em>target recall</em>. As the robot navigates with OpenFrontier, it passively accumulates a scene memory of
+            keyframes and frontiers, without dense 3D reconstruction, fine-tuning, or preprocessing.
+          </p>
+        </div>
+
+        <div class="content has-text-centered">
+          <img src="static/images/pipeline.jpg" alt="MemFrontier system overview">
+        </div>
+
+        <div class="content has-text-justified">
+          <ul>
+            <li>
+              <strong>Shared visual memory.</strong> Keyframes are stored as posed RGB-D frames with their SigLIP&nbsp;2 image
+              embedding; frontiers are stored as a marked RGB image with their pose and information gain, plus SigLIP&nbsp;2 text
+              embeddings of a description and keywords.
+            </li>
+            <li>
+              <strong>Retrieve and recall.</strong> For a new goal, a VLM evaluates the retrieved entries. A confirmed keyframe is
+              grounded into a 3D target and approached directly.
+            </li>
+            <li>
+              <strong>Resume exploration.</strong> When retrieval fails, goal-consistent remembered frontiers are seeded to guide
+              continued exploration from a promising direction.
+            </li>
+            <li>
+              <strong>Verify and update.</strong> On arrival, a VLM checks that the object is actually present. A failed check
+              returns the agent to exploration and the memory is updated, allowing robust operation in semi-static scenes.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!--/ Method. -->
+
+  </div>
+</section>
+
+<!-- Interactive demo. -->
+<section class="section" id="demo">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Interactive Demo</h2>
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <div class="content has-text-justified">
+          <p>
+            <strong>Static scenes (HM3D).</strong> The robot builds its memory while navigating to a first goal. You can then give it new goals.
+            A matching keyframe is grounded into a 3D target. When retrieval fails, goal-consistent remembered frontiers guide continued exploration.
+          </p>
+          <p>
+            <strong>Semi-static scenes (Isaac Sim).</strong> After a first phase the scene is modified and the robot starts again with its memory.
+            A target left in place (<strong>Known</strong>) is retrieved and approached directly. For a newly added target (<strong>Novel</strong>),
+            remembered frontiers are seeded to resume exploration. For a relocated target (<strong>Moved</strong>), verification on arrival fails
+            and the robot returns to exploration.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div id="memdemo"></div>
+  </div>
+</section>
+<!--/ Interactive demo. -->
+
+<section class="section">
+  <div class="container is-max-desktop">
+
+    <!-- Results. -->
+    <div class="columns is-centered has-text-centered" id="results">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Results</h2>
+
+        <h3 class="title is-5">Lifelong Multimodal Navigation — GOAT-Bench</h3>
+        <p class="section-intro">
+          MemFrontier achieves the highest success rate and path efficiency of all methods, and adds
+          <b>+17.4 SR and +17.4 SPL</b> over its OpenFrontier base through memory alone.
+        </p>
+        <div class="table-container">
+          <table class="table is-fullwidth is-narrow is-hoverable results">
+            <thead><tr><th>Method</th><th>Training-free</th><th>SR ↑</th><th>SPL ↑</th></tr></thead>
+            <tbody>
+              <tr><td>SenseAct-NN Monolithic</td><td>✗</td><td>12.3</td><td>6.8</td></tr>
+              <tr><td>Modular CLIP on Wheels</td><td>✓</td><td>16.1</td><td>10.4</td></tr>
+              <tr><td>Modular GOAT</td><td>✓</td><td>24.9</td><td>17.2</td></tr>
+              <tr><td>SenseAct-NN Skill Chain</td><td>✗</td><td>29.5</td><td>11.3</td></tr>
+              <tr><td>VLMnav</td><td>✓</td><td>20.1</td><td>9.6</td></tr>
+              <tr><td>DyNaVLM</td><td>✓</td><td>25.5</td><td>10.2</td></tr>
+              <tr><td>3D-Mem<sup>†</sup></td><td>✓</td><td>28.8</td><td>15.8</td></tr>
+              <tr><td>TANGO</td><td>✓</td><td>32.1</td><td>16.5</td></tr>
+              <tr><td>MTU3D</td><td>✗</td><td>47.2</td><td>27.7</td></tr>
+              <tr><td>MSGNav</td><td>✓</td><td><u>52.0</u></td><td>29.6</td></tr>
+              <tr class="sep"><td>OpenFrontier</td><td>✓</td><td>37.8</td><td>17.3</td></tr>
+              <tr class="ours"><td>MemFrontier (Qwen3-VL-4B)</td><td>✓</td><td>50.8</td><td><b>35.0</b></td></tr>
+              <tr class="ours"><td>MemFrontier (GPT-4o)</td><td>✓</td><td><b>55.2</b></td><td><u>34.7</u></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="caption small">SR and SPL (%) on the Val Unseen split with 360 episodes, 36 scenes and 2,669 subtasks chaining
+        object-category, language and image goals. † reproduced by MSGNav.</p>
+
+        <h3 class="title is-5 mt-6">Semi-static Object Navigation — Isaac Sim</h3>
+        <p class="section-intro">
+          While building its memory passively during navigation, MemFrontier outperforms all baselines in success rate
+          whether the target is known, novel or moved.
+        </p>
+        <div class="table-container">
+          <table class="table is-fullwidth is-narrow is-hoverable results">
+            <thead>
+              <tr><th rowspan="2">Method</th><th colspan="2">Known</th><th colspan="2">Novel</th><th colspan="2">Moved</th></tr>
+              <tr><th>SR ↑</th><th>SPL ↑</th><th>SR ↑</th><th>SPL ↑</th><th>SR ↑</th><th>SPL ↑</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Random</td><td>20.0</td><td>10.0</td><td>30.0</td><td>14.0</td><td>10.0</td><td>2.0</td></tr>
+              <tr><td>DynaMem</td><td>45.0</td><td>36.0</td><td>20.0</td><td>11.0</td><td>25.0</td><td>24.0</td></tr>
+              <tr><td>WDILMG</td><td><u>65.0</u></td><td><b>62.0</b></td><td>45.0</td><td><u>35.0</u></td><td><u>50.0</u></td><td><b>43.0</b></td></tr>
+              <tr class="ours sep"><td>MemFrontier<sup>†</sup></td><td>60.0</td><td>40.6</td><td><b>75.0</b></td><td><b>38.4</b></td><td>45.0</td><td>19.1</td></tr>
+              <tr class="ours"><td>MemFrontier</td><td><b>75.0</b></td><td><u>61.3</u></td><td><u>70.0</u></td><td>34.3</td><td><b>55.0</b></td><td><u>34.7</u></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="caption small">SR and SPL (%) on the <i>Where Did I Leave My Glasses?</i> benchmark, built on the InteriorAgent dataset. After a first phase the scene is modified and the agent has to find the target, which is left in
+        place (<b>Known</b>), newly added (<b>Novel</b>) or relocated (<b>Moved</b>). † uses the dedicated-exploration protocol of the baselines.
+        The bottom row builds memory passively while navigating to the target.</p>
+      </div>
+    </div>
+    <!--/ Results. -->
+
+  </div>
+</section>
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <!-- TODO: update authors / venue after acceptance -->
+    <pre><code>@article{memfrontier2027,
+  title   = {MemFrontier: Unifying Memory and Exploration for Long-Term Robot Navigation},
+  author  = {Yap, Xander and Sun, Boyang and Padilla Cerdio, Esteban and Hong, Sunghwan and Pollefeys, Marc and Blum, Hermann and Bauer, Zuria},
+  journal = {arXiv preprint},
+  year    = {2027}
+}</code></pre>
+  </div>
+</section>
+
+
+<section class="section logos-section">
+  <div class="container is-max-desktop">
+    <div class="affiliation-logos">
+      <img src="static/images/logo_eth.png" alt="ETH Zürich" class="logo-eth">
+      <img src="static/images/logo_microsoft.png" alt="Microsoft" class="logo-msft">
+      <img src="static/images/logo_bonn.png" alt="University of Bonn" class="logo-bonn">
+    </div>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+          <p>
+            This project site is developed based on the template provided by <a
+              href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // "Video" button: scroll so the video sits in the middle of the screen
+  document.querySelectorAll('a[href="#video"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var v = document.querySelector('#video video');
+      if (!v) return;
+      e.preventDefault();
+      v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      history.replaceState(null, '', '#video');
+    });
+  });
+</script>
+<script type="module">
+  import { createStory } from './static/js/memstory.js';
+  createStory(document.getElementById('memdemo'), {
+    runs: [
+      '5cdeh9f2hjl_ep0_toilet_b03',
+      '5cdeh9f2hjl_ep0_fireplace_d03',
+      'dd4bfstq8gi_ep0_dishwasher_b07',
+      'dd4bfstq8gi_ep0_refrigerator_b06',
+      'isaac_b0_known_k0022_toilet',
+      'isaac_f0_novel_k0026_television_after_dining_table_full',
+      'isaac_b0_moved_k0004_television_0001to0000',
+    ],
+  });
+</script>
+</body>
+</html>

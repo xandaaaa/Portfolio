@@ -1,0 +1,146 @@
+/* MemFrontier story demo (static/js/memstory.js) */
+.memstory { --bg: #000; --panel: rgba(15, 21, 31, .9); --line: #263142; --text: #eef2f7; --mute: #9aa8ba;
+  --blue: #6ac6da; --amber: #eace68; --green: #35e07a; --pink: #ff3c3c; --violet: #ff3c3c;
+  font-family: 'Noto Sans', system-ui, sans-serif; color: var(--text); }
+.memstory * { box-sizing: border-box; }
+.ms-hidden { display: none !important; }
+.ms-stage { position: relative; border-radius: 18px; overflow: hidden; background: #000;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .3); }
+.ms-canvas { position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 600px; }
+.ms-canvas canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; cursor: grab; }
+.ms-canvas canvas:active { cursor: grabbing; }
+.ms-loading { position: absolute; inset: 0; z-index: 9; display: flex; gap: .75rem; align-items: center; justify-content: center;
+  background: var(--bg); color: var(--mute); }
+.ms-spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--blue); animation: ms-spin .9s linear infinite; }
+@keyframes ms-spin { to { transform: rotate(360deg); } }
+
+/* top bar */
+.ms-top { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.ms-top > * { pointer-events: auto; }
+.ms-top .ms-speed { margin-left: auto; border-radius: 999px; max-width: none; } .ms-top .ms-speed + .ms-ghost { margin-left: 0; }   /* view button stays at the right; the task is centred independently */
+.ms-select, .ms-ghost, .ms-btn, .ms-chip { font: inherit; font-size: .88rem; cursor: pointer; border-radius: 999px; color: var(--text);
+  border: 1px solid var(--line); background: var(--panel); padding: .42rem .95rem; backdrop-filter: blur(8px); transition: all .15s; }
+.ms-select { border-radius: 10px; max-width: 280px; }
+.ms-ghost:hover, .ms-select:hover { border-color: #4a5a72; }
+.ms-task { position: absolute; left: 50%; transform: translateX(-50%); max-width: calc(100% - 600px); display: flex; align-items: center; gap: 8px; padding: .34rem .85rem .34rem .4rem; border-radius: 999px; min-width: 0;
+  background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(8px); font-size: .86rem; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-tasksel { font: inherit; color: var(--text); background: transparent; border: 0; outline: 0; cursor: pointer; padding: 0 .1rem; max-width: 100%; text-overflow: ellipsis; }
+.ms-tasksel option { color: #e6e9ef; background: #141925; }
+.ms-task b { flex: none; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: #06121d; background: var(--blue);
+  border-radius: 999px; padding: 2px 8px; }
+
+/* robot camera */
+.ms-pip { position: absolute; left: 14px; bottom: 118px; width: 200px; border-radius: 10px; overflow: hidden; border: 2px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .5); background: #000; opacity: 0; transform: translateY(8px); transition: all .3s; pointer-events: none; }
+.ms-pip.ms-on { opacity: 1; transform: none; }
+.ms-pip img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.ms-pip span { position: absolute; left: 6px; top: 6px; font-size: .66rem; letter-spacing: .05em; text-transform: uppercase; background: rgba(0, 0, 0, .6);
+  padding: 1px 6px; border-radius: 4px; }
+
+/* bottom dock: one sentence + the next action */
+.ms-dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 18px 16px; display: flex; flex-direction: column; gap: 10px;
+  background: linear-gradient(to top, rgba(0, 0, 0, .96) 55%, rgba(0, 0, 0, 0)); pointer-events: none; }
+.ms-dock > * { pointer-events: auto; }
+.ms-caption { font-size: 1.02rem; line-height: 1.45; color: #d7dfea; max-width: 820px; margin: 0 auto; text-align: center; }
+.ms-caption b { color: #fff; }
+.ms-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.ms-btn { font-weight: 600; }
+.ms-btn--go { background: var(--blue); border-color: var(--blue); color: #06121d; padding: .55rem 1.4rem; font-size: 1rem; }
+.ms-btn--go:hover { filter: brightness(1.1); }
+.ms-chip { background: #1b2432; }
+.ms-chip::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .5rem; background: var(--amber); }
+.ms-chip[data-kind="recall"]::before { background: var(--blue); }
+.ms-chip:hover { border-color: #6b7c96; }
+.ms-chip.is-on { background: #fff; color: #0d121a; border-color: #fff; font-weight: 600; }
+.ms-progress { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .12); overflow: hidden; display: none; }
+.ms-progress.ms-on { display: block; }
+.ms-progress i { display: block; height: 100%; background: var(--blue); width: 0; }
+
+/* answer card */
+.ms-card { position: absolute; top: 62px; right: 14px; width: 310px; padding: 12px 14px 12px;   /* sized to fit: no inner scrolling */
+  border-radius: 14px; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(10px);
+  opacity: 0; transform: translateX(12px); pointer-events: none; transition: all .25s; scrollbar-width: thin; }
+.ms-card.ms-on { opacity: 1; transform: none; pointer-events: auto; }
+.ms-card { --accent: var(--amber); } .ms-card[data-kind="recall"] { --accent: var(--blue); } .ms-card[data-kind="found"] { --accent: #35e07a; }
+.ms-kicker { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--accent); }
+.ms-card h4 { font-family: 'Google Sans', sans-serif; font-size: 1.12rem; font-weight: 600; line-height: 1.3; color: #fff; margin: .25rem 0 .35rem; }
+.ms-sub { font-size: .82rem; line-height: 1.45; color: var(--mute); margin: 0 0 .7rem; }
+.ms-sub b { color: var(--text); }
+.ms-card figure { margin: .85rem 0 .2rem; border-radius: 9px; overflow: hidden; border: 2px solid var(--accent); }
+.ms-card figure img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }   /* 16:9 crop of the 4:3 frame (trims 12.5% top and bottom) so the panel fits without scrolling */
+.ms-card figcaption { font-size: .68rem; color: var(--mute); padding: 4px 8px; background: #121924; }
+.ms-alts { margin-top: .7rem; display: flex; flex-direction: column; gap: 4px; }
+.ms-alts button { display: grid; grid-template-columns: 1.5rem 1fr 54px 2.3rem; gap: 8px; align-items: center; font: inherit; font-size: .78rem; text-align: left;
+  color: var(--text); background: transparent; border: 1px solid transparent; border-radius: 8px; padding: .28rem .4rem; cursor: pointer; }
+.ms-alts button:hover { background: #1b2432; } .ms-alts button.is-on { background: #1b2432; border-color: var(--line); }
+.ms-alts b { display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--accent); font-size: .68rem; color: #06121d; }
+.ms-alts span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-alts i { height: 4px; border-radius: 2px; background: #2a3546; overflow: hidden; } .ms-alts u { display: block; height: 100%; background: var(--accent); }
+/* frontier rows carry no text: the bar takes the row, and the badge matches the red numbered pin on the map */
+.ms-alts button.is-bar { grid-template-columns: 1.5rem 1fr 2.6rem; padding-top: .5rem; padding-bottom: .5rem; }
+.ms-alts button.is-bar span { display: none; } .ms-alts button.is-bar i { height: 6px; border-radius: 3px; }
+.ms-alts button.is-bar b { background: #ff3c3c; color: #fff; }
+.ms-alts button.is-bar.is-on { border-color: #ff3c3c; }
+.ms-alts em { font-style: normal; color: var(--mute); text-align: right; font-variant-numeric: tabular-nums; }
+.ms-btn--check { width: 100%; margin-top: .8rem; background: transparent; border-color: var(--green); color: var(--green); }
+.ms-btn--check:hover { background: var(--green); color: #06121d; }
+.ms-truth { margin-top: .8rem; padding: .5rem .65rem; border-radius: 8px; font-size: .8rem; line-height: 1.4; background: rgba(53, 224, 122, .1);
+  border: 1px solid rgba(53, 224, 122, .4); }
+.ms-truth b { display: block; font-size: .66rem; letter-spacing: .07em; text-transform: uppercase; color: var(--green); }
+
+.ms-tooltip { position: absolute; z-index: 8; display: none; gap: .5rem; align-items: center; width: 236px; padding: .4rem; border-radius: 8px;
+  background: rgba(13, 18, 26, .95); border: 1px solid var(--line); font-size: .76rem; line-height: 1.3; pointer-events: none; }
+.ms-tooltip.ms-on { display: flex; }
+.ms-tooltip img { width: 96px; border-radius: 5px; display: block; flex: none; }
+
+@media screen and (max-width: 820px) {
+  .ms-canvas { aspect-ratio: 3 / 4; min-height: 0; }
+  .ms-top { gap: 6px; top: 10px; left: 10px; right: 10px; } .ms-select { max-width: 52%; min-width: 0; font-size: .8rem; padding: .35rem .5rem; }
+  .ms-top .ms-ghost { font-size: .78rem; padding: .35rem .6rem; white-space: nowrap; } .ms-task { padding: .25rem .6rem .25rem .3rem; font-size: .76rem; }
+  .ms-pip { width: 120px; bottom: auto; top: 58px; }
+  .ms-card { position: static; width: auto; max-height: none; border-radius: 0; border-width: 1px 0 0; transform: none; display: none; }
+  .ms-card.ms-on { display: block; }
+  .ms-dock { position: static; background: #000; padding-top: 14px; }
+  .ms-caption { font-size: .92rem; }
+}
+
+/* camera hint: top right under the view button, until the visitor first moves the camera */
+.ms-hint { position: absolute; top: 58px; right: 16px; font-size: .74rem; color: var(--mute); pointer-events: none; transition: opacity .6s; }
+.ms-hint.ms-gone { opacity: 0; }
+.ms-card.ms-on ~ .ms-hint { opacity: 0; }   /* the answer card takes that corner */
+@media screen and (max-width: 820px) { .ms-hint { top: 50px; right: 12px; font-size: .68rem; } }
+
+/* start button: centre of the view while a run has not been started */
+.ms-start { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) scale(.96); display: none; align-items: center; gap: .6rem;
+  font: inherit; font-family: 'Google Sans', sans-serif; font-size: 1.25rem; font-weight: 600; color: #06121d; background: var(--blue);
+  border: 0; border-radius: 999px; padding: .85rem 2rem .85rem 1.5rem; cursor: pointer; box-shadow: 0 0 0 10px rgba(106, 198, 218, .18), 0 14px 40px rgba(0, 0, 0, .6);
+  transition: transform .15s, box-shadow .15s; }
+.ms-start.ms-on { display: flex; }
+.ms-start:hover { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 14px rgba(106, 198, 218, .22), 0 14px 40px rgba(0, 0, 0, .6); }
+.ms-start span { font-size: 1rem; }
+@media screen and (max-width: 820px) { .ms-start { top: 38%; font-size: 1.05rem; padding: .7rem 1.5rem .7rem 1.2rem; } }
+
+/* guide under the query chips, once the exploration is done */
+.ms-guide { display: none; justify-content: center; flex-wrap: wrap; gap: .3rem 1.2rem; font-size: .78rem; color: var(--mute); text-align: center; }
+.ms-guide.ms-on { display: flex; }
+.ms-guide i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .4rem; }
+.ms-guide b { color: var(--text); font-weight: 600; }
+@media screen and (max-width: 820px) {
+  .ms-task { position: static; transform: none; max-width: none; margin: 0 auto; }
+}
+
+.ms-caption:empty { display: none; }
+
+/* the hit shown in the card (keyframe or frontier) has the same red border as in the 3D view */
+.ms-card figure { border-color: var(--pink); } .ms-card[data-kind="found"] figure { border-color: #35e07a; } .ms-card[data-kind="found"] figure img { aspect-ratio: 4 / 3; object-fit: contain; }   /* the final view is shown whole: the object is often low in the frame */
+
+/* phones: the top bar takes two rows (scene + speed + view, then the task across the full width) so nothing is cut off */
+@media screen and (max-width: 560px) {
+  .ms-top { flex-wrap: wrap; row-gap: 6px; }
+  .ms-top > .ms-select:first-child { flex: 1 1 0; max-width: none; }
+  .ms-top .ms-speed { margin-left: 0; flex: none; max-width: none; }
+  .ms-task { order: 9; position: static; transform: none; flex: 1 0 100%; max-width: none; margin: 0; justify-content: flex-start; }
+  .ms-task .ms-tasksel { flex: 1 1 auto; min-width: 0; }
+  .ms-pip { top: 96px; } .ms-hint { top: 88px; }
+}

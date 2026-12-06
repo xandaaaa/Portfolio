@@ -1,0 +1,196 @@
+{
+ "runs": [
+  {
+   "id": "dd4bfstq8gi_ep0_refrigerator_b06",
+   "title": "Find the refrigerator",
+   "scene": "Dd4bFSTQ8gi",
+   "scene_name": "00824-Dd4bFSTQ8gi",
+   "target": "refrigerator",
+   "steps": 93,
+   "floor_coverage": 0.5538190740345637,
+   "stop_reason": "object_found",
+   "query_stats": {
+    "tried": 13,
+    "good": 6
+   },
+   "queries": [
+    {
+     "text": "bed",
+     "verdict": "seed"
+    },
+    {
+     "text": "couch",
+     "verdict": "recall"
+    },
+    {
+     "text": "dining table",
+     "verdict": "recall"
+    },
+    {
+     "text": "fireplace",
+     "verdict": "recall"
+    }
+   ]
+  },
+  {
+   "id": "dd4bfstq8gi_ep0_dishwasher_b07",
+   "title": "Find the dishwasher",
+   "scene": "Dd4bFSTQ8gi",
+   "scene_name": "00824-Dd4bFSTQ8gi",
+   "target": "dishwasher",
+   "steps": 121,
+   "floor_coverage": 0.3871879667164497,
+   "stop_reason": "object_found",
+   "query_stats": {
+    "tried": 13,
+    "good": 6
+   },
+   "queries": [
+    {
+     "text": "dining table",
+     "verdict": "seed"
+    },
+    {
+     "text": "bathtub",
+     "verdict": "recall"
+    },
+    {
+     "text": "bed",
+     "verdict": "recall"
+    },
+    {
+     "text": "fireplace",
+     "verdict": "recall"
+    }
+   ]
+  },
+  {
+   "id": "5cdeh9f2hjl_ep0_fireplace_d03",
+   "title": "Find the fireplace",
+   "scene": "5cdEh9F2hJL",
+   "scene_name": "00853-5cdEh9F2hJL",
+   "target": "fireplace",
+   "steps": 64,
+   "floor_coverage": 0.27205,
+   "stop_reason": "object_found",
+   "query_stats": {
+    "tried": 21,
+    "good": 11
+   },
+   "queries": [
+    {
+     "text": "dining chair",
+     "verdict": "seed"
+    },
+    {
+     "text": "dining table",
+     "verdict": "seed"
+    },
+    {
+     "text": "bed",
+     "verdict": "recall"
+    },
+    {
+     "text": "coffee table",
+     "verdict": "recall"
+    },
+    {
+     "text": "computer monitor",
+     "verdict": "recall"
+    }
+   ]
+  },
+  {
+   "id": "5cdeh9f2hjl_ep0_toilet_b03",
+   "title": "Find the toilet",
+   "scene": "5cdEh9F2hJL",
+   "scene_name": "00853-5cdEh9F2hJL",
+   "target": "toilet",
+   "steps": 157,
+   "floor_coverage": 0.5543,
+   "stop_reason": "object_found",
+   "query_stats": {
+    "tried": 12,
+    "good": 8
+   },
+   "queries": [
+    {
+     "text": "bathtub",
+     "verdict": "seed"
+    },
+    {
+     "text": "dining table",
+     "verdict": "recall"
+    },
+    {
+     "text": "dishwasher",
+     "verdict": "recall"
+    },
+    {
+     "text": "fireplace",
+     "verdict": "recall"
+    }
+   ]
+  },
+  {
+   "id": "isaac_b0_known_k0022_toilet",
+   "title": "Isaac \u00b7 Known place: find the toilet",
+   "scene": "kujiale_0022",
+   "scene_name": "kujiale_0022",
+   "sim": "isaac",
+   "task": "find the toilet (Known)",
+   "case": "recall",
+   "target": "toilet",
+   "steps": 294,
+   "floor_coverage": null,
+   "stop_reason": "false_positive",
+   "queries": [
+    {
+     "text": "toilet",
+     "verdict": "recall",
+     "case": "recall"
+    }
+   ]
+  },
+  {
+   "id": "isaac_b0_moved_k0004_television_0001to0000",
+   "title": "Isaac \u00b7 Moved object: find the television",
+   "scene": "kujiale_0004",
+   "scene_name": "kujiale_0004",
+   "sim": "isaac",
+   "task": "find the television (Moved)",
+   "case": "stale",
+   "target": "television",
+   "steps": 89,
+   "floor_coverage": null,
+   "stop_reason": "false_positive",
+   "queries": [
+    {
+     "text": "television",
+     "verdict": "recall",
+     "case": "stale"
+    }
+   ]
+  },
+  {
+   "id": "isaac_f0_novel_k0026_television_after_dining_table_full",
+   "title": "Isaac \u00b7 Not in memory: find the television",
+   "scene": "kujiale_0026",
+   "scene_name": "kujiale_0026",
+   "sim": "isaac",
+   "task": "find the television (Novel)",
+   "case": "seed",
+   "target": "television",
+   "steps": 961,
+   "floor_coverage": null,
+   "stop_reason": "no_frontiers",
+   "queries": [
+    {
+     "text": "television",
+     "verdict": "seed",
+     "case": "seed"
+    }
+   ]
+  }
+ ]
+}
