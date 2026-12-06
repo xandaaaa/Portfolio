@@ -494,8 +494,8 @@ class OrbitControls extends EventDispatcher {
 
 		function getZoomScale( delta ) {
 
-			const normalized_delta = Math.abs( delta ) / ( 100 * ( window.devicePixelRatio | 0 ) );
-			return Math.pow( 0.95, scope.zoomSpeed * normalized_delta );
+			// delta is already in "mouse wheel notch" units of ~100 (see wheelDelta below)
+			return Math.pow( 0.95, scope.zoomSpeed * Math.abs( delta ) * 0.01 );
 
 		}
 
@@ -728,17 +728,34 @@ class OrbitControls extends EventDispatcher {
 
 		}
 
+		// Local patch: a mouse wheel sends ~100 px per notch, a trackpad sends a stream of tiny deltas
+		// (1-10 px for two-finger scroll, even less for a pinch, which arrives as ctrl+wheel).
+		// Scale those up so a trackpad zooms about as fast as a wheel.
+		function wheelDelta( event ) {
+
+			let d = event.deltaY;
+			if ( event.deltaMode === 1 ) d *= 33;         // lines
+			else if ( event.deltaMode === 2 ) d *= 100;   // pages
+			else if ( event.ctrlKey ) d *= 12;            // trackpad pinch
+			else if ( Math.abs( d ) < 40 ) d *= 4;        // trackpad two-finger scroll
+			else d /= Math.max( 1, window.devicePixelRatio | 0 );   // mouse wheel: unchanged from stock
+			return Math.max( - 300, Math.min( 300, d ) );
+
+		}
+
 		function handleMouseWheel( event ) {
 
 			updateZoomParameters( event.clientX, event.clientY );
 
-			if ( event.deltaY < 0 ) {
+			const delta = wheelDelta( event );
 
-				dollyIn( getZoomScale( event.deltaY ) );
+			if ( delta < 0 ) {
 
-			} else if ( event.deltaY > 0 ) {
+				dollyIn( getZoomScale( delta ) );
 
-				dollyOut( getZoomScale( event.deltaY ) );
+			} else if ( delta > 0 ) {
+
+				dollyOut( getZoomScale( delta ) );
 
 			}
 
