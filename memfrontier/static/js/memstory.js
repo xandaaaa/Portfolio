@@ -59,6 +59,25 @@ function makeTag(text, bg, badge) {
   return s;
 }
 
+// WebGL draws lines one pixel wide whatever linewidth says, so frustum edges are thin prisms instead.
+// `pts` is a flat list of segment endpoints (x,y,z, x,y,z, ...), `r` the edge radius in metres.
+function edgeTubes(pts, r) {
+  const pos = [], idx = [], N = 6, a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), u = new THREE.Vector3(), v = new THREE.Vector3();
+  for (let i = 0; i < pts.length; i += 6) {
+    a.set(pts[i], pts[i + 1], pts[i + 2]); b.set(pts[i + 3], pts[i + 4], pts[i + 5]); d.subVectors(b, a).normalize();
+    u.set(0, 0, 1); if (Math.abs(d.z) > 0.9) u.set(1, 0, 0);
+    u.cross(d).normalize(); v.crossVectors(d, u);
+    const base = pos.length / 3;
+    for (let k = 0; k < N; k++) {
+      const t = k / N * Math.PI * 2, ox = (Math.cos(t) * u.x + Math.sin(t) * v.x) * r, oy = (Math.cos(t) * u.y + Math.sin(t) * v.y) * r, oz = (Math.cos(t) * u.z + Math.sin(t) * v.z) * r;
+      pos.push(a.x + ox, a.y + oy, a.z + oz, b.x + ox, b.y + oy, b.z + oz);
+    }
+    for (let k = 0; k < N; k++) { const p0 = base + 2 * k, p1 = base + 2 * ((k + 1) % N); idx.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
+}
+const edges = (pts, r, opts) => new THREE.Mesh(edgeTubes(pts, r), new THREE.MeshBasicMaterial(Object.assign({ side: THREE.DoubleSide }, opts)));
+
 // Camera frustum (OpenCV: x right, y down, z forward) with the image on its far plane.
 function makeFrustum(color, scale, texture) {
   const g = new THREE.Group();
@@ -68,7 +87,7 @@ function makeFrustum(color, scale, texture) {
   for (let i = 0; i < 4; i++) { pts.push(0, 0, 0, ...c[i]); pts.push(...c[i], ...c[(i + 1) % 4]); }
   const lg = new THREE.BufferGeometry();
   lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color })));
+  g.add(edges(pts, 0.011, { color }));
   const pg = new THREE.BufferGeometry();
   pg.setAttribute('position', new THREE.Float32BufferAttribute([...c[0], ...c[1], ...c[2], ...c[3]], 3));
   pg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
@@ -107,7 +126,7 @@ export async function createStory(root, opts = {}) {
   const progress = el('div', 'ms-progress', '<i></i>');
   dock.append(progress, caption, actions, guide);
   canvasWrap.append(loading, tooltip);
-  const hint = el('div', 'ms-hint', 'Drag to orbit · right-drag to pan · scroll to zoom');   // fades once the visitor moves the camera
+  const hint = el('div', 'ms-hint', matchMedia('(pointer: coarse)').matches ? 'Drag to orbit · pinch to zoom' : 'Drag to orbit · right-drag to pan · scroll to zoom');   // fades once the visitor moves the camera
   const startBtn = el('button', 'ms-start', '<span>▶</span>Start');     // centre of the view until the run is started
   stage.append(canvasWrap, top, pip, card, hint, startBtn, dock);
   // moment readout for giving feedback ("moved run, search 120"): on with { stamp: true } or ?stamp in the URL
@@ -333,12 +352,12 @@ export async function createStory(root, opts = {}) {
         const lp = [];
         for (let i = 0; i < 4; i++) { lp.push(0, 0, 0, ...c[i]); lp.push(...c[i], ...c[(i + 1) % 4]); }
         const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
-        const wire = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: COL.amber, transparent: true }));
+        const wire = edges(lp, 0.009, { color: COL.amber, transparent: true });
         const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(c.flat(), 3)); fg.setIndex([0, 1, 2, 0, 2, 3]);
         fg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
         const head = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: loadTex(`${run.base}/mem/${pad4(m.idx)}.jpg`), side: THREE.DoubleSide, transparent: true }));
         // coloured border around the image so the photo reads as one object from any side
-        const bw = 0.05, o4 = [[-hw - bw, -hh - bw], [hw + bw, -hh - bw], [hw + bw, hh + bw], [-hw - bw, hh + bw]];
+        const bw = 0.028, o4 = [[-hw - bw, -hh - bw], [hw + bw, -hh - bw], [hw + bw, hh + bw], [-hw - bw, hh + bw]];
         const bp = []; o4.forEach((q) => bp.push(q[0], q[1], sc)); c.forEach((q) => bp.push(...q));
         const bg2 = new THREE.BufferGeometry(); bg2.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3));
         bg2.setIndex([0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]);
@@ -357,7 +376,7 @@ export async function createStory(root, opts = {}) {
         const tip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.26, 12), linkMat);
         const link = new THREE.Group(); link.add(tube, tip); link.material = linkMat;     // arrow: photo -> frontier
         const grab = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 10), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-        const aim = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: COL.amber, transparent: true }));   // empty frustum: where the frontier leads
+        const aim = edges(lp, 0.009, { color: COL.amber, transparent: true });   // empty frustum: where the frontier leads
         g.add(stem, apex, frustum, foot, link, grab, aim);
         const shot = m.birth_step != null ? run.steps[Math.min(m.birth_step, run.last)] : null;
         g.userData.pose = (pos, wxyz) => {       // frontier position (floor-relative height)
@@ -540,7 +559,7 @@ export async function createStory(root, opts = {}) {
         const sc = 0.5, hh = sc * Math.tan(0.45), hw = hh * 4 / 3, c = [[-hw, -hh, sc], [hw, -hh, sc], [hw, hh, sc], [-hw, hh, sc]], lp = [];
         for (let e = 0; e < 4; e++) { lp.push(0, 0, 0, ...c[e]); lp.push(...c[e], ...c[(e + 1) % 4]); }
         const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
-        const aim = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: COL.amber, transparent: true }));
+        const aim = edges(lp, 0.012, { color: COL.amber, transparent: true });
         const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(c.flat(), 3)); fg.setIndex([0, 1, 2, 0, 2, 3]);
         const pane = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: COL.amber, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
         aim.add(pane); g.add(foot, stem, apex, aim); g.userData = { stem, apex, aim, pane };
@@ -810,7 +829,7 @@ export async function createStory(root, opts = {}) {
       const fr = makeFrustum(COL.pink, 0.95, loadTex(`${run.base}/mem/${pad4(best.idx)}.jpg`));
       fr.position.copy(vec(best.pos)); fr.quaternion.copy(quat(best.wxyz));
       // same look as a chosen frontier's photo: red border, drawn over walls, labelled, arrow to what it shows
-      const fsc = 0.95, fh = fsc * Math.tan(0.45), fw = fh * 4 / 3, fb = 0.095;
+      const fsc = 0.95, fh = fsc * Math.tan(0.45), fw = fh * 4 / 3, fb = 0.045;
       const o4 = [[-fw - fb, -fh - fb], [fw + fb, -fh - fb], [fw + fb, fh + fb], [-fw - fb, fh + fb]], i4 = [[-fw, -fh], [fw, -fh], [fw, fh], [-fw, fh]];
       const bp = []; o4.concat(i4).forEach((v) => bp.push(v[0], v[1], fsc));
       const bgeo = new THREE.BufferGeometry(); bgeo.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3));
@@ -1022,9 +1041,9 @@ export async function createStory(root, opts = {}) {
       if (phase === 'follow' || phase === 'followed') {
         const f = query.follow, st = phase === 'followed' ? 'end' : followStage();
         const gone = `It realises the <b>${esc(query.text)}</b> is not there any more, so it explores to find it.`;
-        caption.innerHTML = st === 'reset' ? `The robot is back at its <b>starting position</b>.${query.case === 'recall' ? ' It has seen it before, so it can answer from memory.'
-          : query.case === 'seed' ? ` Meanwhile, a <b>${esc(query.text)}</b> was placed in the apartment. The robot has never seen one, so it picks the most promising frontier it remembers.`
-          : query.case === 'stale' ? ` Meanwhile, the <b>${esc(query.text)}</b> was moved.` : ''}`
+        caption.innerHTML = st === 'reset' ? `The robot is back at its <b>starting position</b>.${query.case === 'recall' ? ` It is asked to find the <b>${esc(query.text)}</b> again. It has seen it before, so it can answer from memory.`
+          : query.case === 'seed' ? ` Meanwhile, a <b>${esc(query.text)}</b> was placed in the apartment and the robot is asked to find it. It has never seen one, so it picks the most promising frontier it remembers.`
+          : query.case === 'stale' ? ` Meanwhile, the <b>${esc(query.text)}</b> was moved and the robot is asked to find it again.` : ''}`
           : st === 'drive' ? (query.case === 'stale' ? `It remembers seeing the <b>${esc(query.text)}</b> here, so it drives there first.`
             : 'It drives straight there.')
           : st === 'seeded' ? (query.case === 'stale' ? gone : `Never seen: exploring from the remembered frontiers most likely to lead to the <b>${esc(query.text)}</b>…`)
@@ -1034,9 +1053,9 @@ export async function createStory(root, opts = {}) {
             : `The <b>${esc(query.text)}</b> was not found within the time budget.`);
       } else if (!query && direct) {
         caption.innerHTML = direct.case === 'stale'
-          ? `Later, the robot is asked for the <b>${esc(direct.text)}</b> again.`
-          : direct.case === 'seed' ? `The robot has explored the whole apartment. Later, it is asked for a <b>${esc(direct.text)}</b>.`
-          : `Later, the robot is asked for the <b>${esc(direct.text)}</b> again.`;
+          ? `Found the <b>${esc(direct.text)}</b>.`
+          : direct.case === 'seed' ? `The robot has explored the whole apartment but has not spotted a <b>${esc(direct.text)}</b>, as there is none.`
+          : `Found the <b>${esc(direct.text)}</b>.`;
       } else if (!query) {
         const moved = run.queries[0] && run.queries[0].case === 'stale';
         caption.innerHTML = run.sim === 'isaac'

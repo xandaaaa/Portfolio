@@ -84,3 +84,20 @@ table.results thead th { border-bottom-width: 2px; }
 /* Title block flows straight into the TL;DR: no double padding between the hero and the first section */
 section.hero > .hero-body { padding-bottom: 0.75rem; }
 section.hero + section.section { padding-top: 1.25rem; }
+
+/* ---- phones ---- */
+@media screen and (max-width: 768px) {
+  /* the wordmark is smaller here, so the desktop pull-up would put the subtitle on top of it */
+  .title.publication-title:has(.wordmark) + .publication-subtitle { margin-top: .6rem !important; }
+  /* justified text leaves rivers of white space in a narrow column */
+  .content.has-text-justified, .section-intro, .caption { text-align: left !important; }
+  .content ul { margin-left: 1.2em; }
+  /* keep both results tables inside the screen */
+  table.results { font-size: .78rem; }
+  table.table.results th, table.table.results td { padding: .35em .3em; }
+  h3.title.is-5 { font-size: 1.1rem; text-wrap: balance; }
+  .publication-subtitle { text-wrap: balance; }
+}
+
+/* one rhythm for every section: heading, then 28px, then content */
+h2.title.sec { margin-bottom: 1.75rem; }

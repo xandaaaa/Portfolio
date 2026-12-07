@@ -71,19 +71,26 @@
 </section>
 
 
-<section class="section">
+<!-- Interactive demo. -->
+<section class="section" id="demo">
   <div class="container is-max-desktop">
-
-    <!-- TL;DR. -->
-    <div class="columns is-centered">
-      <div class="column is-four-fifths">
-          <div class="tldr">
+    <h2 class="title is-3 has-text-centered sec">Interactive Demo</h2>
+    <p class="has-text-centered" style="margin: -1rem 0 1.25rem;">Select a scene and a target, then press Start to begin.</p>
+    <div id="memdemo"></div>
+    <p class="caption small" style="margin-top: 1.25rem; margin-bottom: 0; text-align: center !important;">
+      <strong>Static scenes (HM3D).</strong> The robot builds its memory on a first goal, then answers new goals from a keyframe or a remembered frontier.<br>
+      <strong>Semi-static scenes (Isaac Sim).</strong> The scene is modified and the target is left in place (<strong>Known</strong>), newly added (<strong>Novel</strong>) or relocated (<strong>Moved</strong>).
+    </p>
+    <div class="tldr has-text-left" style="margin-top: 4.5rem; margin-bottom: 0;">
             <strong>TL;DR:</strong> One image-only memory of past views and unexplored frontiers lets a robot go
             straight to what it has seen and keep exploring for what it has not.
-          </div>
-      </div>
     </div>
-    <!--/ TL;DR. -->
+  </div>
+</section>
+<!--/ Interactive demo. -->
+
+<section class="section" style="padding-top: 0;">
+  <div class="container is-max-desktop">
 
     <!-- Paper video. -->
     <div class="columns is-centered has-text-centered" id="video">
@@ -99,7 +106,7 @@
     <!-- Abstract. -->
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
-        <h2 class="title is-3">Abstract</h2>
+        <h2 class="title is-3 sec" style="margin-top: 2.5rem;">Abstract</h2>
         <div class="content has-text-justified">
           <p>
             To find an object, a robot must either search for it by exploring its environment or retrieve useful hints
@@ -126,7 +133,7 @@
     <!-- Method. -->
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
-        <h2 class="title is-3">Method</h2>
+        <h2 class="title is-3 sec" style="margin-top: 4.5rem;">Method</h2>
 
         <div class="content has-text-justified">
           <p>
@@ -168,38 +175,13 @@
   </div>
 </section>
 
-<!-- Interactive demo. -->
-<section class="section" id="demo">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3 has-text-centered">Interactive Demo</h2>
-    <div class="columns is-centered">
-      <div class="column is-four-fifths">
-        <div class="content has-text-justified">
-          <p>
-            <strong>Static scenes (HM3D).</strong> The robot builds its memory while navigating to a first goal. You can then give it new goals.
-            A matching keyframe is grounded into a 3D target. When retrieval fails, goal-consistent remembered frontiers guide continued exploration.
-          </p>
-          <p>
-            <strong>Semi-static scenes (Isaac Sim).</strong> After a first phase the scene is modified and the robot starts again with its memory.
-            A target left in place (<strong>Known</strong>) is retrieved and approached directly. For a newly added target (<strong>Novel</strong>),
-            remembered frontiers are seeded to resume exploration. For a relocated target (<strong>Moved</strong>), verification on arrival fails
-            and the robot returns to exploration.
-          </p>
-        </div>
-      </div>
-    </div>
-    <div id="memdemo"></div>
-  </div>
-</section>
-<!--/ Interactive demo. -->
-
 <section class="section">
   <div class="container is-max-desktop">
 
     <!-- Results. -->
     <div class="columns is-centered has-text-centered" id="results">
       <div class="column is-four-fifths">
-        <h2 class="title is-3">Results</h2>
+        <h2 class="title is-3 sec">Results</h2>
 
         <h3 class="title is-5">Lifelong Multimodal Navigation — HM3D</h3>
         <p class="section-intro">
@@ -249,7 +231,7 @@
             </tbody>
           </table>
         </div>
-        <p class="caption small">SR and SPL (%) on the <a href="https://learnsyslab.github.io/semi-static-semantic-exploration/" target="_blank" rel="noopener"><i>Where Did I Leave My Glasses?</i></a> benchmark, built on the InteriorAgent dataset. After a first phase the scene is modified and the agent has to find the target, which is left in
+        <p class="caption small" style="margin-bottom: 0;">SR and SPL (%) on the <a href="https://learnsyslab.github.io/semi-static-semantic-exploration/" target="_blank" rel="noopener"><i>Where Did I Leave My Glasses?</i></a> benchmark, built on the InteriorAgent dataset. After a first phase the scene is modified and the agent has to find the target, which is left in
         place (<b>Known</b>), newly added (<b>Novel</b>) or relocated (<b>Moved</b>). † uses the dedicated-exploration protocol of the baselines.
         The bottom row builds memory passively while navigating to the target.</p>
       </div>
@@ -262,13 +244,13 @@
 
 <section class="section" id="BibTeX">
   <div class="container is-max-desktop content">
-    <h2 class="title">BibTeX</h2>
+    <h2 class="title is-3 sec">BibTeX</h2>
     <!-- TODO: update authors / venue after acceptance -->
-    <pre><code>@article{memfrontier2027,
+    <pre><code>@article{memfrontier2026,
   title   = {MemFrontier: Unifying Memory and Exploration for Long-Term Robot Navigation},
   author  = {Yap, Xander and Sun, Boyang and Padilla Cerdio, Esteban and Hong, Sunghwan and Pollefeys, Marc and Blum, Hermann and Bauer, Zuria},
   journal = {arXiv preprint},
-  year    = {2027}
+  year    = {2026}
 }</code></pre>
   </div>
 </section>
